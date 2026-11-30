@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CYBER-STREAM v6.5</title>
+    
+    <!-- Tailwind CSS -->
+    <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+    <script src="../web/js/tailwindcss.js"></script>
+
+    <!-- FontAwesome 科技風格圖標 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Hls.js 串流播放器引擎 -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <!-- Artplayer 核心核心庫 -->
+    <script src="https://cdn.jsdelivr.net/npm/artplayer/dist/artplayer.js"></script>
+    <!-- Artplayer Chromecast 插件 -->
+    <script src="https://cdn.jsdelivr.net/npm/artplayer-plugin-chromecast/dist/artplayer-plugin-chromecast.js"></script>
+    <!-- Google Cast Sender SDK -->
+    <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+
+    <!-- Google Fonts 科技感字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff007f;
+            --neon-blue: #0055ff;
+            --dark-bg: #03050a;
+            --panel-bg: rgba(6, 10, 20, 0.94);
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--dark-bg);
+            color: #f1f5f9;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 85, 255, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 127, 0.12) 0%, transparent 45%);
+            background-attachment: fixed;
+        }
+
+        .tech-font {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.05em;
+        }
+
+        .mono-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .cyber-panel {
+            background: var(--panel-bg);
+            /* backdrop-filter: blur(16px); */
+            /* -webkit-backdrop-filter: blur(16px); */
+            border: 1px solid rgba(0, 240, 255, 0.25);
+        }
+
+        .neon-border-cyan {
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+            transition: all 0.25s ease;
+        }
+        .neon-border-cyan:hover {
+            border-color: rgba(0, 240, 255, 0.7);
+            box-shadow: 0 0 22px rgba(0, 240, 255, 0.25);
+        }
+
+        .neon-border-magenta {
+            border: 1px solid rgba(255, 0, 127, 0.35);
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.1);
+            transition: all 0.25s ease;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(5, 7, 15, 0.8);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-cyan);
+        }
+
+        /* Artplayer 客製化科技感調色 */
+        .artplayer-container {
+            border-radius: 0.5rem;
+            overflow: hidden;
+            background: #000;
+        }
+
+        @media (max-width: 1023px) {
+            .mobile-sticky-player {
+                position: sticky;
+                top: 0;
+                z-index: 50;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.95);
+                background-color: var(--dark-bg);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col antialiased selection:bg-cyan-500 selection:text-black">
+
+    <header class="cyber-panel border-b border-cyan-500/30 px-4 py-3.5 z-40 shrink-0 sticky top-0 lg:relative">
+        <div class="max-w-[1700px] mx-auto flex items-center justify-between gap-4">
+            
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 shadow-[0_0_18px_rgba(0,240,255,0.6)] flex items-center justify-center">
+                    <i class="fa-solid fa-play text-black text-xl font-black ml-0.5" onclick="window.location='/'"></i>
+                </div>
+                <div>
+                    <h1 class="tech-font text-xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-cyan-400 to-blue-500 drop-shadow-[0_0_12px_rgba(0,240,255,0.5)] leading-tight">
+                        CYBER-STREAM <span class="text-sm md:text-base text-pink-500 font-mono">v6.5</span>
+                    </h1>
+                    <p class="text-xs md:text-sm font-mono text-cyan-400/90 tracking-widest uppercase flex items-center gap-2 mt-0.5 font-bold">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>ARTPLAYER || AIRPLAY & CAST</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="hidden lg:flex items-center space-x-10 text-sm mono-font text-slate-200">
+                <div class="border-l-2 border-cyan-500/40 pl-4">
+                    <span class="text-cyan-400 block font-bold text-xs tracking-wider">DECODER ENGINE</span>
+                    <span id="stat-decoder" class="text-base font-bold text-emerald-400">ARTPLAYER + HLS</span>
+                </div>
+                <div class="border-l-2 border-cyan-500/40 pl-4">
+                    <span class="text-pink-500 block font-bold text-xs tracking-wider">TOTAL SIGNALS</span>
+                    <span id="stat-count" class="text-base font-bold text-cyan-300">0 CHANNELS</span>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <!-- 手機版隱藏，桌機版顯示 btn-sound -->
+                <button id="btn-sound" onclick="toggleSound()" class="hidden md:flex cyber-panel px-4 py-2.5 rounded-xl text-sm md:text-base tech-font font-bold text-cyan-300 border border-cyan-500/40 hover:border-cyan-300 hover:bg-cyan-950/60 transition items-center gap-2">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-base"></i> 
+                    <span id="sound-text">AUDIO ON</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-[1700px] w-full mx-auto p-3 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 左側：影片播放器與頻道資訊區塊 -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4 mobile-sticky-player">
+            
+            <div class="cyber-panel rounded-2xl overflow-hidden neon-border-cyan flex flex-col shadow-2xl">
+                <div class="bg-black/90 px-4 py-3 border-b border-cyan-500/30 flex justify-between items-center text-sm md:text-base">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="inline-block w-3 h-3 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                        <span id="player-title" class="tech-font text-cyan-300 font-bold tracking-wider truncate text-base md:text-xl">
+                            正在初始化訊號源...
+                        </span>
+                    </div>
+                    <div class="mono-font text-cyan-400 text-xs md:text-sm bg-cyan-950/80 border border-cyan-500/50 px-3 py-1 rounded-md shrink-0 font-bold">
+                        READY
+                    </div>
+                </div>
+
+                <!-- Artplayer 播放器容器 -->
+                <div class="relative bg-black aspect-video flex items-center justify-center">
+                    <div id="artplayer" class="w-full h-full z-10 artplayer-container"></div>
+                </div>
+            </div>
+
+            <!-- 播放中節目資訊與互動按鈕 (字體加大) -->
+            <div class="cyber-panel p-4 md:p-5 rounded-2xl flex justify-between items-center gap-4 neon-border-cyan">
+                <div class="min-w-0 flex-1">
+                    <h3 id="current-stream-name" class="tech-font text-lg md:text-2xl font-black text-cyan-100 truncate">
+                        等待選取節目...
+                    </h3>
+                    <p id="current-stream-group" class="text-sm md:text-base text-pink-400 font-mono font-semibold tracking-wider mt-1.5">
+                        頻道來源: N/A
+                    </p>
+                </div>
+                <div class="flex gap-2.5 shrink-0 flex-wrap justify-end">
+                    <button onclick="toggleFavoriteCurrent()" class="bg-pink-950/60 hover:bg-pink-900 text-pink-300 border border-pink-500/60 px-4 py-2.5 rounded-xl text-sm md:text-base tech-font font-bold flex items-center gap-2 transition shadow-md">
+                        <i id="fav-icon" class="fa-regular fa-star text-lg"></i> <span id="fav-text">收藏</span>
+                    </button>
+                    <button onclick="shareStream()" class="bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/60 px-4 py-2.5 rounded-xl text-sm md:text-base tech-font font-bold flex items-center gap-2 transition shadow-md">
+                        <i class="fa-solid fa-share-nodes text-lg"></i> 分享
+                    </button>
+                </div>
+            </div>
+
+            <!-- 7大訊號源載入狀態 -->
+            <div class="cyber-panel p-4 md:p-5 rounded-2xl neon-border-cyan hidden lg:block">
+                <h3 class="tech-font text-sm md:text-base font-bold text-cyan-400 flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-satellite-dish text-lg"></i> SIGNAL SOURCES STATUS
+                </h3>
+                <div class="grid grid-cols-7 gap-2.5" id="source-loader-status"></div>
+            </div>
+        </section>
+
+        <!-- 右側：搜尋、分類與 DETECTED DATA SIGNALS 頻道列表 -->
+        <section class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <div class="cyber-panel p-4 md:p-5 rounded-2xl neon-border-cyan">
+                <div class="flex flex-col gap-3.5">
+                    <div class="relative">
+                        <input type="text" id="search-input" oninput="applyFilters()"
+                            placeholder="🚀 輸入關鍵字跨來源搜尋頻道..." 
+                            class="w-full bg-black/90 border border-cyan-500/50 rounded-xl pl-12 pr-4 py-3 text-base md:text-lg text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/50">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-cyan-400/80 text-base md:text-lg"></i>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-2 bg-black/70 p-1.5 rounded-xl border border-slate-800 text-sm md:text-base text-center font-bold">
+                        <button onclick="changeListTab('all')" id="tab-all" class="py-2.5 rounded-lg text-cyan-300 bg-cyan-950/90 border border-cyan-500/50 transition">
+                            全部資源
+                        </button>
+                        <button onclick="changeListTab('fav')" id="tab-fav" class="py-2.5 rounded-lg text-slate-400 hover:text-cyan-300 transition">
+                            我的收藏
+                        </button>
+                        <button onclick="changeListTab('history')" id="tab-history" class="py-2.5 rounded-lg text-slate-400 hover:text-cyan-300 transition">
+                            最近播放
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DIRECT SOURCE SIGNALS (字體放大) -->
+            <div class="cyber-panel p-4 rounded-2xl neon-border-magenta">
+                <h3 class="tech-font text-xs md:text-sm font-bold text-pink-400 flex items-center gap-2 mb-2.5">
+                    <i class="fa-solid fa-square-rss"></i> DIRECT SOURCE SIGNALS
+                </h3>
+                <div class="grid grid-cols-4 gap-2 text-center text-xs md:text-sm mono-font font-bold">
+                    <button onclick="selectSource('熱播')" id="src-btn-hits" class="bg-blue-950/40 hover:bg-cyan-950 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded-lg transition">🔥 熱播</button>
+                    <button onclick="selectSource('高分榜')" id="src-btn-imdb" class="bg-blue-950/40 hover:bg-cyan-950 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded-lg transition">🏆 高分</button>
+                    <button onclick="selectSource('Marvel')" id="src-btn-marvel" class="bg-blue-950/40 hover:bg-cyan-950 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded-lg transition">🔴 Marvel</button>
+                    <button onclick="selectSource('DC')" id="src-btn-dc" class="bg-blue-950/40 hover:bg-cyan-950 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded-lg transition">🔵 DC</button>
+                    <button onclick="selectSource('Netflix')" id="src-btn-netflix" class="bg-blue-950/40 hover:bg-cyan-950 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded-lg transition">🔴 Netflix</button>
+                    <button onclick="selectSource('系列')" id="src-btn-series" class="bg-blue-950/40 hover:bg-cyan-950 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded-lg transition">📺 系列</button>
+                    <button onclick="selectSource('隨意看')" id="src-btn-random" class="bg-pink-950/40 hover:bg-pink-900/60 border border-pink-500/40 hover:border-pink-500 text-pink-300 py-2 px-1 rounded-lg transition col-span-2">🔮 隨意看</button>
+                </div>
+            </div>
+
+            <!-- CATEGORY SPECTRUM -->
+            <div class="cyber-panel p-4 rounded-2xl neon-border-cyan">
+                <div class="flex justify-between items-center mb-2.5">
+                    <h3 class="tech-font text-xs md:text-sm font-bold text-cyan-400 flex items-center gap-2">
+                        <i class="fa-solid fa-filter"></i> CATEGORY SPECTRUM
+                    </h3>
+                    <span id="category-badge" class="mono-font text-xs md:text-sm bg-cyan-950 border border-cyan-500/50 text-cyan-300 px-2.5 py-0.5 rounded-md font-bold">ALL</span>
+                </div>
+                <div id="category-container" class="flex flex-wrap gap-2 max-h-[100px] overflow-y-auto pr-1">
+                    <div class="text-sm text-slate-500 font-mono py-1">數據初始化中...</div>
+                </div>
+            </div>
+
+            <!-- DETECTED DATA SIGNALS 列表 (字體與項目大小放大) -->
+            <div class="cyber-panel p-4 rounded-2xl neon-border-cyan flex flex-col h-[540px]">
+                <div class="flex justify-between items-center mb-3 pb-2 border-b border-cyan-500/20">
+                    <h3 class="tech-font text-sm md:text-base font-bold text-pink-400 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul text-base"></i> DETECTED DATA SIGNALS
+                    </h3>
+                    <span id="filtered-count" class="mono-font text-xs md:text-sm text-cyan-300 font-bold bg-cyan-950/80 border border-cyan-500/40 px-2.5 py-1 rounded">0/0</span>
+                </div>
+                
+                <div id="playlist-items" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                    <div class="flex flex-col items-center justify-center h-full text-slate-400 text-sm md:text-base gap-3 py-10">
+                        <i class="fa-solid fa-circle-notch text-3xl animate-spin text-cyan-400"></i>
+                        <span class="tech-font tracking-widest font-bold">CONNECTING TO STREAMING HUB...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast 訊息元件 -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <script>
+        const m3uSources = [
+            { id: "hits", name: "熱播", url: "https://pkj99.github.io/demo/media/movie-hits.m3u" },
+            { id: "imdb", name: "高分榜", url: "https://pkj99.github.io/demo/media/movie-imdb.m3u" },
+            { id: "marvel", name: "Marvel", url: "https://pkj99.github.io/demo/media/movie-marvel.m3u" },
+            { id: "dc", name: "DC", url: "https://pkj99.github.io/demo/media/movie-dc.m3u" },
+            { id: "netflix", name: "Netflix", url: "https://pkj99.github.io/demo/media/movie-netflix.m3u" },
+            { id: "series", name: "系列", url: "https://pkj99.github.io/demo/media/movie-series.m3u" },
+            { id: "random", name: "隨意看", url: "https://pkj99.github.io/demo/media/movie-random.m3u" }
+        ];
+
+        let soundEnabled = true;
+        let activeTab = 'all';
+        let globalUnifiedDatabase = [];
+        let categories = new Set(['ALL']);
+        let selectedCategory = 'ALL';
+        let selectedSource = 'ALL';
+        let favorites = JSON.parse(localStorage.getItem('cyber_player_favs')) || [];
+        let playHistory = JSON.parse(localStorage.getItem('cyber_player_history')) || [];
+        let currentPlayingUrl = '';
+        let lastPlayedInfo = null;
+        let art = null;
+
+        function playSynthSound(freq = 600, type = 'sine', duration = 0.1) {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!window.cyberAudioCtx) {
+                    window.cyberAudioCtx = new AudioCtx();
+                }
+                const ctx = window.cyberAudioCtx;
+                if (ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-base';
+                text.innerText = 'AUDIO ON';
+                showToast('音效已開啟', 'info');
+                playSynthSound(800, 'sine', 0.1);
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-base text-pink-400';
+                text.innerText = 'AUDIO OFF';
+                showToast('音效已靜音', 'info');
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const borderColor = type === 'success' ? 'border-emerald-500' : 'border-cyan-500';
+            const textColor = type === 'success' ? 'text-emerald-300' : 'text-cyan-300';
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-info';
+            
+            toast.className = `cyber-panel border ${borderColor} ${textColor} px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm md:text-base tech-font font-bold transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-lg"></i><span>${msg}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        async function probeAllSources() {
+            renderSourceStatusLoading();
+            globalUnifiedDatabase = [];
+            // categories = new Set(['ALL']);
+            categories = new Set([]);
+
+            const fetchPromises = m3uSources.map(async (src) => {
+                try {
+                    const res = await fetch(src.url);
+                    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                    const text = await res.text();
+                    const items = parseM3U(text, src.name);
+                    updateSourceStatus(src.id, true, items.length);
+                    return items;
+                } catch (e) {
+                    updateSourceStatus(src.id, false, 0);
+                    return [];
+                }
+            });
+
+            const results = await Promise.all(fetchPromises);
+            globalUnifiedDatabase = results.flat();
+
+            document.getElementById('stat-count').innerText = `${globalUnifiedDatabase.length} CHANNELS`;
+            rebuildCategorySet();
+            // renderCategories();
+            applyFilters();
+
+            if (globalUnifiedDatabase.length > 0 && !currentPlayingUrl) {
+                const firstItem = globalUnifiedDatabase[0];
+                playStream(firstItem.name, firstItem.url, firstItem.group, firstItem.id, firstItem.sourceName);
+            }
+        }
+
+        function parseM3U(content, sourceName) {
+            const lines = content.split('\n');
+            const items = [];
+            let currentMeta = {};
+
+            for (let line of lines) {
+                line = line.trim();
+                if (line.startsWith('#EXTINF:')) {
+                    const nameMatch = line.match(/,(.+)$/);
+                    const groupMatch = line.match(/group-title="([^"]+)"/);
+                    const logoMatch = line.match(/tvg-logo="([^"]+)"/);
+
+                    currentMeta = {
+                        name: nameMatch ? nameMatch[1].trim() : '未命名頻道',
+                        group: groupMatch ? groupMatch[1].trim() : '預設',
+                        logo: logoMatch ? logoMatch[1].trim() : '',
+                        sourceName: sourceName
+                    };
+                } else if (line && !line.startsWith('#')) {
+                    if (currentMeta.name) {
+                        const id = `${sourceName}_${currentMeta.name}_${line}`;
+                        items.push({
+                            id: id,
+                            name: currentMeta.name,
+                            url: line,
+                            group: currentMeta.group,
+                            logo: currentMeta.logo,
+                            sourceName: currentMeta.sourceName
+                        });
+                        categories.add(currentMeta.group);
+                        currentMeta = {};
+                    }
+                }
+            }
+            return items;
+        }
+
+        function renderSourceStatusLoading() {
+            const container = document.getElementById('source-loader-status');
+            if (!container) return;
+            container.innerHTML = m3uSources.map(src => `
+                <div id="src-status-${src.id}" class="cyber-panel p-2 rounded-lg text-center border border-slate-800">
+                    <div class="text-xs text-slate-400 font-mono truncate">${src.name}</div>
+                    <div class="text-xs text-cyan-400 font-bold animate-pulse mt-0.5"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                </div>
+            `).join('');
+        }
+
+        function updateSourceStatus(id, success, count) {
+            const el = document.getElementById(`src-status-${id}`);
+            if (!el) return;
+            if (success) {
+                el.className = "cyber-panel p-2 rounded-lg text-center border border-emerald-500/40 bg-emerald-950/20";
+                el.innerHTML = `
+                    <div class="text-xs text-emerald-300 font-mono font-bold truncate">${m3uSources.find(s=>s.id===id).name}</div>
+                    <div class="text-xs text-emerald-400 font-bold mt-0.5"><i class="fa-solid fa-check"></i> ${count}</div>
+                `;
+            } else {
+                el.className = "cyber-panel p-2 rounded-lg text-center border border-pink-500/40 bg-pink-950/20";
+                el.innerHTML = `
+                    <div class="text-xs text-pink-300 font-mono font-bold truncate">${m3uSources.find(s=>s.id===id).name}</div>
+                    <div class="text-xs text-pink-400 font-bold mt-0.5"><i class="fa-solid fa-xmark"></i> FAIL</div>
+                `;
+            }
+        }
+
+        // 重新構建分類
+        function rebuildCategorySet() {
+            categories.clear();
+            globalUnifiedDatabase.sort((a, b) => b - a).forEach(item => {
+                if (item.group) categories.add(item.group);
+            });
+            renderCategories();
+        }
+
+
+        function renderCategories() {
+            // const container = document.getElementById('category-container');
+            // if (!container) return;
+            // const categoryArray = Array.from(categories);
+            // container.innerHTML = categoryArray.map(cat => `
+            //     <button onclick="selectCategory('${cat}')" 
+            //         class="px-3 py-1.5 rounded-lg text-xs md:text-sm font-mono font-bold transition ${selectedCategory === cat ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.6)]' : 'bg-slate-900/90 text-cyan-400 border border-cyan-500/30 hover:border-cyan-400'}">
+            //         ${cat}
+            //     </button>
+            // `).join('');
+            const container = document.getElementById('category-container');
+            let html = `
+                <button onclick="selectCategory('ALL')" class="text-xs font-mono px-3 py-1.5 rounded transition ${selectedCategory === 'ALL' ? 'bg-cyan-500 text-black font-bold' : 'bg-slate-900 text-cyan-400 hover:bg-slate-800'}">
+                    ALL (${getCategoryCount('ALL')})
+                </button>
+            `;
+            
+            categories.forEach(cat => {
+                const count = getCategoryCount(cat);
+                if (count > 0) { // 只顯示目前來源篩選下有影片的分類
+                    const isSelected = selectedCategory === cat;
+                    html += `
+                        <button onclick="selectCategory('${cat}')" class="text-xs font-mono px-3 py-1.5 rounded transition ${isSelected ? 'bg-cyan-500 text-black font-bold' : 'bg-slate-900 text-cyan-400 hover:bg-slate-800'}">
+                            ${cat} (${count})
+                        </button>
+                    `;
+                }
+            });
+            container.innerHTML = html;            
+        }
+
+        function getCategoryCount(cat) {
+            let baseList = globalUnifiedDatabase;
+            if (selectedSource !== 'ALL') {
+                baseList = baseList.filter(item => item.sourceName === selectedSource);
+            }
+            if (cat === 'ALL') return baseList.length;
+            return baseList.filter(item => item.group === cat).length;
+        }        
+
+
+        function selectCategory(cat) {
+            playSynthSound(700, 'sine', 0.05);
+            selectedCategory = cat;
+            document.getElementById('category-badge').innerText = cat;
+            renderCategories();
+            applyFilters();
+        }
+
+        function selectSource(sourceName) {
+            playSynthSound(750, 'sine', 0.05);
+            selectedSource = (selectedSource === sourceName) ? 'ALL' : sourceName;
+            
+            const btnIds = ['hits', 'imdb', 'marvel', 'dc', 'netflix', 'series', 'random'];
+            btnIds.forEach(id => {
+                const btn = document.getElementById(`src-btn-${id}`);
+                if (btn) {
+                    if (selectedSource !== 'ALL' && btn.innerText.includes(selectedSource)) {
+                        btn.classList.add('bg-cyan-500', 'text-black', 'border-cyan-300');
+                        btn.classList.remove('bg-blue-950/40', 'text-cyan-300');
+                    } else {
+                        btn.classList.remove('bg-cyan-500', 'text-black', 'border-cyan-300');
+                        btn.classList.add('bg-blue-950/40', 'text-cyan-300');
+                    }
+                }
+            });
+
+            // 回歸 ALL 分類，再進行二次過濾
+            selectedCategory = 'ALL';
+            document.getElementById('category-badge').innerText = 'ALL';
+
+            rebuildCategorySet();
+            applyFilters();
+        }
+
+        function changeListTab(tab) {
+            playSynthSound(600, 'sine', 0.05);
+            activeTab = tab;
+            
+            // 需求：切換至「我的收藏」或「最近播放」時，自動切換至 ALL 並且包含全數據資源
+            if (tab === 'fav' || tab === 'history') {
+                selectedSource = 'ALL';
+                selectedCategory = 'ALL';
+                document.getElementById('category-badge').innerText = 'ALL';
+                rebuildCategorySet();
+                // renderCategories();
+            }
+
+            ['all', 'fav', 'history'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    btn.className = "py-2.5 rounded-lg text-cyan-300 bg-cyan-950/90 border border-cyan-500/50 transition";
+                } else {
+                    btn.className = "py-2.5 rounded-lg text-slate-400 hover:text-cyan-300 transition";
+                }
+            });
+            applyFilters();
+        }
+
+        function applyFilters() {
+            // const query = document.getElementById('search-input').value.toLowerCase().trim();
+            // let filtered = globalUnifiedDatabase;
+
+            // if (activeTab === 'fav') {
+            //     filtered = filtered.filter(item => favorites.includes(item.id));
+            // } else if (activeTab === 'history') {
+            //     filtered = filtered.filter(item => playHistory.includes(item.id));
+            // }
+
+            // if (selectedSource !== 'ALL') {
+            //     filtered = filtered.filter(item => item.sourceName === selectedSource);
+            // }
+
+            // if (selectedCategory !== 'ALL') {
+            //     filtered = filtered.filter(item => item.group === selectedCategory);
+            // }
+
+            // if (query) {
+            //     filtered = filtered.filter(item => 
+            //         item.name.toLowerCase().includes(query) || 
+            //         item.group.toLowerCase().includes(query) ||
+            //         item.sourceName.toLowerCase().includes(query)
+            //     );
+            // }
+
+            // document.getElementById('filtered-count').innerText = `${filtered.length}/${globalUnifiedDatabase.length}`;
+            // renderPlaylist(filtered);
+
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            
+            // 1. 分頁基本篩選
+            let list = [];
+            if (activeTab === 'all') {
+                list = globalUnifiedDatabase;
+            } else if (activeTab === 'fav') {
+                list = globalUnifiedDatabase.filter(item => favorites.includes(item.id));
+            } else if (activeTab === 'history') {
+                list = globalUnifiedDatabase.filter(item => playHistory.includes(item.id));
+            }
+
+            // 2. 來源主渠道篩選 (不包含在關鍵字全局探測時)
+            if (!searchQuery && selectedSource !== 'ALL') {
+                list = list.filter(item => item.sourceName === selectedSource);
+            }
+
+            // 3. 分類篩選
+            if (!searchQuery && selectedCategory !== 'ALL') {
+                list = list.filter(item => item.group === selectedCategory);
+            }
+
+            // 4. [全局大數據探測搜尋] -> 只要輸入關鍵字，立刻橫跨 7 大來源及分組
+            if (searchQuery) {
+                list = globalUnifiedDatabase.filter(item => 
+                    item.name.toLowerCase().includes(searchQuery) || 
+                    item.group.toLowerCase().includes(searchQuery) ||
+                    item.sourceName.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            document.getElementById('filtered-count').innerText = `${list.length}/${globalUnifiedDatabase.length}`;
+            renderPlaylist(list);
+
+
+        }
+
+        function renderPlaylist(items) {
+            const container = document.getElementById('playlist-items');
+            if (!container) return;
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-slate-500 text-sm md:text-base gap-2 py-12">
+                        <i class="fa-solid fa-radar text-3xl text-pink-500/60 animate-pulse"></i>
+                        <span>未搜尋到符合的資料訊號</span>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const isPlaying = lastPlayedInfo && lastPlayedInfo.id === item.id;
+                const isFav = favorites.includes(item.id);
+
+                return `
+                    <div onclick="playStream('${item.name.replace(/'/g, "\\'")}', '${item.url}', '${item.group.replace(/'/g, "\\'")}', '${item.id}', '${item.sourceName}')" 
+                        class="p-3 rounded-xl border transition cursor-pointer flex items-center gap-3.5 ${isPlaying ? 'bg-cyan-950/80 border-cyan-400 shadow-[0_0_15px_rgba(0,240,255,0.35)]' : 'bg-black/50 border-cyan-500/20 hover:border-cyan-500/70 hover:bg-cyan-950/40'}">
+                        
+                        <div class="w-12 h-12 rounded-xl bg-slate-900 border border-cyan-500/40 overflow-hidden shrink-0 flex items-center justify-center relative">
+                            ${item.logo ? `<img src="${item.logo}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />` : ''}
+                            <div class="w-full h-full flex items-center justify-center ${item.logo ? 'hidden' : ''}">
+                                <i class="fa-solid ${isPlaying ? 'fa-waveform text-pink-400 animate-pulse' : 'fa-tv text-cyan-400'} text-base"></i>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h4 class="text-sm md:text-base lg:text-lg font-bold truncate ${isPlaying ? 'text-cyan-300 tech-font' : 'text-slate-100'}">${item.name}</h4>
+                                ${isFav ? '<i class="fa-solid fa-star text-yellow-400 text-xs"></i>' : ''}
+                            </div>
+                            <div class="flex items-center gap-2 text-xs md:text-sm font-mono text-slate-400 mt-1">
+                                <span class="text-pink-400 font-bold">${item.sourceName}</span>
+                                <span>•</span>
+                                <span class="truncate">${item.group}</span>
+                            </div>
+                        </div>
+
+                        <div class="shrink-0 text-sm text-cyan-400 pr-1">
+                            ${isPlaying ? '<i class="fa-solid fa-circle-play text-pink-500 text-xl animate-pulse"></i>' : '<i class="fa-solid fa-chevron-right opacity-50"></i>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function initArtPlayer(url) {
+            art = new Artplayer({
+                container: '#artplayer',
+                url: url,
+                type: 'm3u8',
+                theme: '#00f0ff',
+                autoplay: true,
+                autoMini: true,
+                fullscreen: true,
+                fullscreenWeb: true,
+                pip: true,
+                setting: true,
+                flip: true,
+                playbackRate: true,
+                aspectRatio: true,
+                airplay: true, // 支援原生 Apple AirPlay
+                plugins: [
+                    // Google Chromecast 支援
+                    artplayerPluginChromecast({
+                        sdk: 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1',
+                        AppID: 'CC1AD845',
+                    }),
+                ],
+                customType: {
+                    m3u8: function (video, url, art) {
+                        if (Hls.isSupported()) {
+                            if (art.hls) art.hls.destroy();
+                            const hls = new Hls({
+                                maxBufferLength: 15,
+                                startFragPrefetch: true,
+                                enableWorker: true
+                            });
+                            hls.loadSource(url);
+                            hls.attachMedia(video);
+                            art.hls = hls;
+                        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                            video.src = url;
+                        } else {
+                            art.notice.show = '瀏覽器不支援 HLS 串流播放';
+                        }
+                    }
+                }
+            });
+        }
+
+        function playStream(name, url, group, id, sourceName) {
+            playSynthSound(900, 'sine', 0.05);
+            
+            currentPlayingUrl = url;
+            lastPlayedInfo = { name, url, group, id, sourceName };
+            // console.log(lastPlayedInfo);
+            
+            document.getElementById('current-stream-name').innerText = name;
+            // document.getElementById('current-stream-group').innerText = `來源：${sourceName} // 分類：${group}`;
+            document.getElementById('current-stream-group').innerText = `${sourceName} || ${group}`;
+            document.getElementById('player-title').innerText = `${name.toUpperCase()}`;
+            
+            if (!playHistory.includes(id)) {
+                playHistory.unshift(id);
+                if (playHistory.length > 50) playHistory.pop();
+                localStorage.setItem('cyber_player_history', JSON.stringify(playHistory));
+            }
+
+            updateFavoriteBtnUI(id);
+
+            if (window.innerWidth < 1024) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            if (!art) {
+                initArtPlayer(url);
+            } else {
+                art.switchUrl(url);
+                art.play();
+            }
+
+            applyFilters();
+        }
+
+        function toggleFavoriteCurrent() {
+            if (!lastPlayedInfo) return;
+            const id = lastPlayedInfo.id;
+            const index = favorites.indexOf(id);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast("移出收藏", "info");
+            } else {
+                favorites.push(id);
+                showToast("已加入收藏！", "success");
+            }
+            localStorage.setItem('cyber_player_favs', JSON.stringify(favorites));
+            updateFavoriteBtnUI(id);
+            applyFilters();
+        }
+
+        function updateFavoriteBtnUI(id) {
+            const icon = document.getElementById('fav-icon');
+            const text = document.getElementById('fav-text');
+            if (favorites.includes(id)) {
+                icon.className = 'fa-solid fa-star text-yellow-400 text-lg';
+                text.innerText = '已收藏';
+            } else {
+                icon.className = 'fa-regular fa-star text-lg';
+                text.innerText = '收藏';
+            }
+        }
+
+        function shareStream() {
+            if (!lastPlayedInfo) return;
+            // const shareUrl = `${window.location.origin}${window.location.pathname}?play=${encodeURIComponent(lastPlayedInfo.url)}`;
+            const shareUrl = lastPlayedInfo.url;
+            const tempInput = document.createElement("input");
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast("頻道連結已複製至剪貼簿！", "success");
+        }
+
+        window.onload = function() {
+            playSynthSound(500, 'sine', 0.15);
+            probeAllSources();
+        };
+    </script>
+</body>
+</html>

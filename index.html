@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PKJ HUB | 數位資源導航</title>
+    <link rel="icon" href="./favicon.ico">
+    <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+    <script src="./web/js/tailwindcss.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        
+        body { 
+            font-family: 'Noto Sans TC', sans-serif; 
+            background-color: #f8fafc;
+        }
+        
+        .link-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .link-card:active {
+            transform: scale(0.97);
+        }
+
+        /* 漸層背景裝飾 */
+        .bg-pattern {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            height: 100px;
+            border-radius: 0 0 50px 50px;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <div class="bg-pattern absolute top-0 left-0 w-full -z-10"></div>
+    
+    <header class="pt-6 pb-6 px-6 text-center text-white">
+        <!-- <div class="inline-block p-3 bg-white/20 backdrop-blur-md rounded-2xl mb-3"> -->
+            <!-- <i class="fas fa-th-large text-3xl"></i> -->
+        <!-- </div> -->
+        <h1 class="text-2xl font-bold tracking-wider">PKJ HUB</h1>
+        <p class="text-white/80 text-sm mt-1">一鍵開啟您的數位生活</p>
+    </header>
+
+    <main class="max-w-md mx-auto px-6 space-y-3 mt-4">
+        
+        <!-- IPTV -->
+        <a href="./iptv" class="link-card flex items-center p-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-indigo-300">
+            <div class="w-14 h-14 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center mr-4">
+                <i class="fas fa-tv text-2xl"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-gray-800 text-lg">IPTV</h2>
+                <p class="text-sm text-gray-500">網路電視</p>
+            </div>
+            <i class="fas fa-chevron-right ml-auto text-gray-300"></i>
+        </a>
+
+        <!-- MOVIE -->
+        <a href="./movie" class="link-card flex items-center p-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-orange-300">
+            <div class="w-14 h-14 bg-orange-50 text-orange-500 rounded-xl flex items-center justify-center mr-4">
+                <i class="fas fa-circle-play text-2xl"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-gray-800 text-lg">MOVIE</h2>
+                <p class="text-sm text-gray-500">精選電影</p>
+            </div>
+            <i class="fas fa-chevron-right ml-auto text-gray-300"></i>
+        </a>
+
+
+        <!-- MUSIC -->
+        <a href="./music" class="link-card flex items-center p-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-green-300">
+            <div class="w-14 h-14 bg-green-50 text-green-500 rounded-xl flex items-center justify-center mr-4">
+                <i class="fas fa-music text-2xl"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-gray-800 text-lg">MUSIC</h2>
+                <p class="text-sm text-gray-500">串流音樂</p>
+            </div>
+            <i class="fas fa-chevron-right ml-auto text-gray-300"></i>
+        </a>
+
+        <!-- RADIO -->
+        <a href="./radio" class="link-card flex items-center p-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-yellow-300">
+            <div class="w-14 h-14 bg-yellow-50 text-yellow-500 rounded-xl flex items-center justify-center mr-4">
+                <i class="fas fa-tower-broadcast text-2xl"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-gray-800 text-lg">RADIO</h2>
+                <p class="text-sm text-gray-500">網路電台</p>
+            </div>
+            <i class="fas fa-chevron-right ml-auto text-gray-300"></i>
+        </a>
+
+        <!-- KTV -->
+        <a href="./ktv" class="link-card flex items-center p-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-pink-300">
+            <div class="w-14 h-14 bg-pink-50 text-pink-500 rounded-xl flex items-center justify-center mr-4">
+                <i class="fas fa-microphone-lines text-2xl"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-gray-800 text-lg">KTV</h2>
+                <p class="text-sm text-gray-500">卡拉OK</p>
+            </div>
+            <i class="fas fa-chevron-right ml-auto text-gray-300"></i>
+        </a>
+
+        <!-- VOD -->
+        <a href="./vod" class="link-card flex items-center p-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-orange-300">
+            <div class="w-14 h-14 bg-orange-50 text-orange-500 rounded-xl flex items-center justify-center mr-4">
+                <i class="fas fa-circle-play text-2xl"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-gray-800 text-lg">VOD</h2>
+                <p class="text-sm text-gray-500">串流影片</p>
+            </div>
+            <i class="fas fa-chevron-right ml-auto text-gray-300"></i>
+        </a>
+
+        <!-- YOUTUBE -->
+        <a href="https://pkj99.github.io/yt/" class="link-card flex items-center p-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-red-300">
+            <div class="w-14 h-14 bg-red-50 text-red-500 rounded-xl flex items-center justify-center mr-4">
+                <i class="fab fa-youtube text-2xl"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-gray-800 text-lg">YOUTUBE</h2>
+                <p class="text-sm text-gray-500">Youtube媒體資源</p>
+            </div>
+            <i class="fas fa-chevron-right ml-auto text-gray-300"></i>
+        </a>
+
+        <!-- QRCODE -->
+        <a href="./web/images/pkjhub.png" class="link-card flex items-center p-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-purple-300">
+            <div class="w-14 h-14 bg-purple-50 text-purple-500 rounded-xl flex items-center justify-center mr-4">
+                <i class="fas fa-qrcode text-2xl"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-gray-800 text-lg">QRCODE</h2>
+                <p class="text-sm text-gray-500">網站連結</p>
+            </div>
+            <i class="fas fa-chevron-right ml-auto text-gray-300"></i>
+        </a>
+
+    </main>
+
+    <footer class="mt-12 text-center">
+        <p class="text-gray-400 text-xs tracking-widest uppercase">© 2026 PKJ Studio</p>
+    </footer>
+
+    <div class="fixed bottom-0 left-0 w-full -z-10 opacity-40 pointer-events-none">
+        <svg viewBox="0 0 400 100" xmlns="https://www.w3.org/2000/svg">
+            <path d="M0 50 Q100 20 200 50 T400 50" stroke="#e2e8f0" fill="transparent" stroke-width="2" />
+            <path d="M0 70 Q100 40 200 70 T400 70" stroke="#e2e8f0" fill="transparent" stroke-width="2" />
+        </svg>
+    </div>
+
+</body>
+</html>

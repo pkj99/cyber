@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CYBER-STREAM</title>
+    <!-- Tailwind CSS 引入 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Hls.js 串流播放器引擎 -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <!-- FontAwesome 科技風格圖標 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts 科技感字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff007f;
+            --neon-blue: #0055ff;
+            --dark-bg: #03050a;
+            --panel-bg: rgba(6, 10, 20, 0.85);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: #e2e8f0;
+            overflow: hidden; /* 電腦端全畫面，鎖定全局滾動 */
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 85, 255, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 127, 0.12) 0%, transparent 45%);
+            background-attachment: fixed;
+        }
+
+        .tech-font {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.05em;
+        }
+
+        .mono-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* 霓虹邊框與光暈 */
+        .neon-border-cyan {
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.03);
+            transition: all 0.3s ease;
+        }
+        .neon-border-cyan:hover {
+            border-color: rgba(0, 240, 255, 0.6);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
+        }
+
+        .neon-border-magenta {
+            border: 1px solid rgba(255, 0, 127, 0.25);
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.03);
+            transition: all 0.3s ease;
+        }
+        .neon-border-magenta:hover {
+            border-color: rgba(255, 0, 127, 0.6);
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.15);
+        }
+
+        .cyber-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            position: relative;
+        }
+
+        /* 科技角裝飾 */
+        .cyber-corner::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 12px;
+            height: 12px;
+            border-top: 2.5px solid var(--neon-cyan);
+            border-left: 2.5px solid var(--neon-cyan);
+            pointer-events: none;
+        }
+        .cyber-corner::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 12px;
+            height: 12px;
+            border-bottom: 2.5px solid var(--neon-cyan);
+            border-right: 2.5px solid var(--neon-cyan);
+            pointer-events: none;
+        }
+
+        /* 自訂滾動條 */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(5, 7, 15, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.25);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-cyan);
+        }
+
+        /* 手機版與平板之流體滾動與高寬重設 */
+        @media (max-width: 1023px) {
+            html, body {
+                height: auto !important;
+                min-height: 100vh !important;
+                overflow-y: auto !important; /* 允許手機端整頁滾動 */
+                overflow-x: hidden !important;
+            }
+            
+            body {
+                padding-bottom: 90px !important; /* 手機端底部安全間距，防止最後一個元素被遮擋 */
+            }
+
+            main {
+                height: auto !important;
+                overflow: visible !important;
+            }
+
+            section {
+                height: auto !important;
+                overflow: visible !important;
+            }
+
+            /* 左側影片區域置頂 */
+            .mobile-sticky-video-wrapper {
+                position: sticky;
+                top: 0;
+                z-index: 50;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.95);
+                border-radius: 0 !important;
+                background-color: var(--dark-bg);
+            }
+
+            /* 解除右側滾動欄位限制，使其完全展開流動 */
+            .mobile-scroll-container {
+                height: auto !important;
+                overflow: visible !important;
+            }
+
+            .mobile-scroll-container .cyber-panel {
+                height: auto !important;
+                overflow: visible !important;
+            }
+
+            /* 讓播放列表在手機上高度自適應，不使用嵌套滾動，直接跟隨網頁全局滑動 */
+            #playlist-items {
+                max-height: none !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+        .pulse-glow-border {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col antialiased">
+
+    <!-- 頂部科技感狀態導覽列 -->
+    <header class="cyber-panel border-b border-cyan-500/20 px-5 py-3.5 z-40 shrink-0">
+        <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
+            <!-- 標題與標誌 -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded bg-gradient-to-br from-cyan-500 to-blue-600 shadow-[0_0_15px_rgba(0,240,255,0.4)] flex items-center justify-center">
+                    <i class="fa-solid fa-satellite text-black text-xl font-bold animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="tech-font text-lg md:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 drop-shadow-[0_0_8px_rgba(0,240,255,0.4)] leading-none">
+                        CYBER-STREAM <span class="text-xs text-pink-500 font-mono">v6.2 PRO</span>
+                    </h1>
+                    <p class="text-[10px] font-mono text-cyan-400/80 tracking-widest uppercase flex items-center gap-1.5 mt-1.5">
+                        <span id="system-pulse" class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span id="system-status-text">UNIFIED SPECTRAL DECODER</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- 動態大數據/狀態 HUD -->
+            <div class="hidden lg:flex items-center space-x-7 text-xs mono-font text-slate-400">
+                <div class="border-l border-cyan-500/30 pl-3.5">
+                    <span class="text-cyan-400 block font-bold">DECODER ACTIVE</span>
+                    <span id="stat-decoder" class="text-slate-300">Loading 7 Streams...</span>
+                </div>
+                <div class="border-l border-cyan-500/30 pl-3.5">
+                    <span class="text-pink-500 block font-bold">TOTAL STREAM SIGNALS</span>
+                    <span id="stat-count" class="text-slate-300">0 ITEMS</span>
+                </div>
+                <div class="border-l border-cyan-500/30 pl-3.5">
+                    <span class="text-yellow-400 block font-bold">LATENCY</span>
+                    <span id="stat-ping" class="text-slate-300">-- ms</span>
+                </div>
+            </div>
+
+            <!-- 控制鈕區塊 -->
+            <div class="flex items-center space-x-2.5">
+                <!-- 音效開關 -->
+                <button id="btn-sound" onclick="toggleSound()" class="cyber-panel px-4 py-2 rounded text-xs tech-font text-cyan-400 border border-cyan-500/30 hover:border-cyan-400 transition" title="科技音效">
+                    <i class="fa-solid fa-volume-high"></i> <span class="hidden md:inline">AUDIO ON</span>
+                </button>
+                
+                <!-- 手機版展開選單 -->
+                <button onclick="toggleMobileConfig()" class="lg:hidden p-2.5 text-cyan-400 border border-cyan-500/30 rounded text-sm">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主體內容區 (全畫面設計：桌面端100vh鎖定高度，不產生整體外滾動條) -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3.5 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 overflow-hidden full-screen-height">
+        
+        <!-- 左側：影音解碼終端 & 遙測數據 (Col: 7/8) (手機上播放區固定在上方) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4.5 overflow-hidden h-full mobile-sticky-video-wrapper">
+            
+            <!-- 科技感影音顯示終端 (Futuristic Video Terminal) -->
+            <div class="cyber-panel rounded-xl overflow-hidden neon-border-cyan flex flex-col shrink-0">
+                <!-- 播放器頭部裝飾 -->
+                <div class="bg-black/95 px-4.5 py-2.5 border-b border-cyan-500/20 flex justify-between items-center text-xs">
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-block w-3 h-3 rounded-full bg-red-600 animate-pulse"></span>
+                        <span id="player-title" class="tech-font text-cyan-300 font-bold tracking-wider truncate max-w-[220px] md:max-w-xl text-xs md:text-sm">
+                            正在初始化 7 大衛星訊號源...
+                        </span>
+                    </div>
+                    <div class="mono-font text-cyan-500 flex items-center gap-4 text-xs">
+                        <span id="realtime-clock" class="hidden sm:inline">00:00:00</span>
+                        <span class="text-[10px] bg-cyan-950 border border-cyan-500/40 px-2.5 py-1 rounded">HLS // MP4</span>
+                    </div>
+                </div>
+
+                <!-- 核心播放器區域 -->
+                <div class="relative bg-black aspect-video flex items-center justify-center group">
+                    <video id="main-player" controls playsinline class="w-full h-full object-contain pointer-events-auto z-10"></video>
+                    
+                    <!-- 科技感 HUD 投影罩 -->
+                    <div id="player-hud-overlay" class="absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-3.5 bg-gradient-to-t from-black/80 via-transparent to-black/40 opacity-100 transition-opacity duration-500">
+                        <!-- HUD 頂部數據 -->
+                        <div class="flex justify-between items-start">
+                            <div class="mono-font text-[10px] text-cyan-400 bg-black/75 p-2 rounded border border-cyan-500/20">
+                                FPS: <span class="text-emerald-400 font-bold" id="hud-fps">60.00</span><br>
+                                RES: <span class="text-emerald-400 font-bold" id="hud-res">AUTO</span>
+                            </div>
+                            <div class="mono-font text-[10px] text-right text-pink-400 bg-black/75 p-2 rounded border border-pink-500/20">
+                                BUFFER: <span class="text-pink-400 font-bold" id="hud-buffer">0.00s</span><br>
+                                BITRATE: <span class="text-pink-400 font-bold" id="hud-bitrate">N/A</span>
+                            </div>
+                        </div>
+
+                        <!-- 影片載入動畫/雷達 -->
+                        <div id="player-loading" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 hidden flex flex-col items-center gap-2.5">
+                            <div class="w-14 h-14 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 animate-spin flex items-center justify-center">
+                                <div class="w-10 h-10 rounded-full border-2 border-pink-500/10 border-b-pink-500 animate-spin-reverse"></div>
+                            </div>
+                            <span class="tech-font text-xs text-cyan-400 tracking-widest animate-pulse">DECODING SIGNAL...</span>
+                        </div>
+
+                        <!-- HUD 底部數據 -->
+                        <div class="flex justify-between items-end">
+                            <div class="mono-font text-[10px] text-cyan-400/60">
+                                SECURE-CONNECTION-ACTIVE // TERMINAL-09
+                            </div>
+                            <div class="mono-font text-[10px] text-cyan-400/60">
+                                STABILITY: <span class="text-emerald-400 font-bold">100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 遙測數據控制台 (Telemetry Console) -->
+                <div class="bg-slate-950/90 p-3 border-t border-cyan-500/20 grid grid-cols-4 gap-2.5 text-center text-xs">
+                    <div class="cyber-panel p-2 rounded border border-slate-900">
+                        <span class="text-slate-500 block font-mono text-[10px]">系統反應</span>
+                        <span id="telemetry-latency" class="tech-font font-bold text-cyan-400 text-xs md:text-sm">-- ms</span>
+                    </div>
+                    <div class="cyber-panel p-2 rounded border border-slate-900">
+                        <span class="text-slate-500 block font-mono text-[10px]">解碼模式</span>
+                        <span id="telemetry-engine" class="tech-font font-bold text-pink-400 text-xs md:text-sm">HTML5</span>
+                    </div>
+                    <div class="cyber-panel p-2 rounded border border-slate-900">
+                        <span class="text-slate-500 block font-mono text-[10px]">網絡吞吐</span>
+                        <span id="telemetry-speed" class="tech-font font-bold text-yellow-400 text-xs md:text-sm">0.0 MB/s</span>
+                    </div>
+                    <div class="cyber-panel p-2 rounded border border-slate-900">
+                        <span class="text-slate-500 block font-mono text-[10px]">硬體加速</span>
+                        <span class="tech-font font-bold text-emerald-400 text-xs md:text-sm">ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 播放中節目資訊與我的最愛 -->
+            <div class="cyber-panel p-4 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 neon-border-cyan shrink-0">
+                <div class="min-w-0 flex-1">
+                    <h4 id="current-stream-name" class="tech-font text-lg font-bold text-cyan-100 truncate">
+                        等待訊號輸入...
+                    </h4>
+                    <p id="current-stream-group" class="text-xs text-pink-400 font-mono tracking-wider mt-1">
+                        頻道來源: N/A
+                    </p>
+                </div>
+                <div class="flex gap-2.5 w-full md:w-auto shrink-0 text-sm">
+                    <button onclick="toggleFavoriteCurrent()" class="flex-1 md:flex-initial bg-pink-950/40 hover:bg-pink-900/60 text-pink-400 border border-pink-500/40 px-4 py-2 rounded tech-font flex items-center justify-center gap-2 transition">
+                        <i id="fav-icon" class="fa-regular fa-star"></i> <span id="fav-text">收藏</span>
+                    </button>
+                    <button onclick="shareStream()" class="flex-1 md:flex-initial bg-slate-900 hover:bg-slate-800 text-cyan-400 border border-cyan-500/40 px-4 py-2 rounded tech-font flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-share-nodes"></i> 分享
+                    </button>
+                </div>
+            </div>
+
+            <!-- 7大預設源進度指示器 -->
+            <div class="cyber-panel p-3.5 rounded-xl neon-border-cyan shrink-0 hidden lg:block">
+                <h3 class="tech-font text-xs font-bold text-cyan-400 flex items-center gap-2 mb-2.5">
+                    <i class="fa-solid fa-satellite-dish animate-pulse"></i> SATELLITE CONNECTION STATUS (來源衛星連線狀態)
+                </h3>
+                <div class="grid grid-cols-4 xl:grid-cols-7 gap-2.5" id="source-loader-status">
+                    <!-- JS 動態生成加載進度 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 右側：影片列表、全局搜尋器與分類區 (Col: 5/4) (全畫面設計：滾動區域受限於 100vh) -->
+        <section class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4.5 overflow-hidden h-full mobile-scroll-container">
+            
+            <!-- 全局探測搜尋與快選頁籤 -->
+            <div class="cyber-panel p-3.5 rounded-xl neon-border-cyan shrink-0">
+                <div class="flex flex-col gap-3">
+                    <!-- 全域探測輸入 -->
+                    <div class="relative">
+                        <input type="text" id="search-input" oninput="applyFilters()"
+                            placeholder="🚀 輸入關鍵字進行 [ 跨來源 ] 全局深空探測..." 
+                            class="w-full bg-black/80 border border-cyan-500/30 rounded-lg pl-10 pr-4 py-3 text-sm text-cyan-100 focus:outline-none focus:border-cyan-400">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-4 text-cyan-400/60 text-sm animate-pulse"></i>
+                    </div>
+                    
+                    <!-- 快速過濾頁籤 -->
+                    <div class="grid grid-cols-3 gap-1.5 bg-black/50 p-1 rounded-lg border border-slate-800 text-xs text-center">
+                        <button onclick="changeListTab('all')" id="tab-all" class="py-2 rounded font-bold text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 transition">
+                            <i class="fa-solid fa-layer-group"></i> 全部資源
+                        </button>
+                        <button onclick="changeListTab('fav')" id="tab-fav" class="py-2 rounded font-bold text-slate-400 hover:text-cyan-400 transition">
+                            <i class="fa-solid fa-star"></i> 我的收藏
+                        </button>
+                        <button onclick="changeListTab('history')" id="tab-history" class="py-2 rounded font-bold text-slate-400 hover:text-cyan-400 transition">
+                            <i class="fa-solid fa-clock-rotate-left"></i> 最近播放
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 預設/測試源 核心快捷導航區 -->
+            <div class="cyber-panel p-3.5 rounded-xl neon-border-magenta shrink-0">
+                <h3 class="tech-font text-xs font-bold text-pink-400 flex items-center gap-2 mb-2.5">
+                    <i class="fa-solid fa-square-rss"></i> DIRECT SOURCE SIGNALS (點選即跳轉來源)
+                </h3>
+                <div class="grid grid-cols-4 gap-1.5 text-center text-xs mono-font">
+                    <button onclick="selectSource('熱播')" id="src-btn-hits" class="bg-blue-950/20 hover:bg-cyan-950 border border-cyan-500/20 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded transition">
+                        🔥 熱播
+                    </button>
+                    <button onclick="selectSource('高分榜')" id="src-btn-imdb" class="bg-blue-950/20 hover:bg-cyan-950 border border-cyan-500/20 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded transition">
+                        🏆 高分榜
+                    </button>
+                    <button onclick="selectSource('Marvel')" id="src-btn-marvel" class="bg-blue-950/20 hover:bg-cyan-950 border border-cyan-500/20 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded transition">
+                        🔴 Marvel
+                    </button>
+                    <button onclick="selectSource('DC')" id="src-btn-dc" class="bg-blue-950/20 hover:bg-cyan-950 border border-cyan-500/20 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded transition">
+                        🔵 DC 系列
+                    </button>
+                    <button onclick="selectSource('Netflix')" id="src-btn-netflix" class="bg-blue-950/20 hover:bg-cyan-950 border border-cyan-500/20 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded transition">
+                        🔴 Netflix
+                    </button>
+                    <button onclick="selectSource('系列')" id="src-btn-series" class="bg-blue-950/20 hover:bg-cyan-950 border border-cyan-500/20 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded transition">
+                        📺 系列
+                    </button>
+                    <button onclick="selectSource('隨意看')" id="src-btn-random" class="bg-pink-950/20 hover:bg-pink-900/40 border border-pink-500/20 hover:border-pink-500 text-pink-300 py-2 px-1 rounded transition col-span-2 font-bold">
+                        🔮 隨意看
+                    </button>
+                </div>
+            </div>
+
+            <!-- 分類選單 -->
+            <div class="cyber-panel p-3.5 rounded-xl neon-border-cyan shrink-0">
+                <div class="flex justify-between items-center mb-2.5">
+                    <h3 class="tech-font text-xs font-bold text-cyan-400 flex items-center gap-2">
+                        <i class="fa-solid fa-filter"></i> CATEGORY SPECTRUM (分類篩選)
+                    </h3>
+                    <span id="category-badge" class="mono-font text-xs bg-cyan-950 border border-cyan-500/40 text-cyan-300 px-2 py-0.5 rounded">ALL</span>
+                </div>
+                <!-- 分類高度與自訂微型滾動 -->
+                <div id="category-container" class="flex flex-wrap gap-1.5 max-h-[105px] overflow-y-auto pr-1">
+                    <div class="text-xs text-slate-500 font-mono py-1">數據初始化中...</div>
+                </div>
+            </div>
+
+            <!-- 頻道清單容器 (滾動核心區，在100vh下完美彈性撐滿，且不擠壓其餘區塊) -->
+            <div class="cyber-panel p-3.5 rounded-xl flex-1 neon-border-cyan flex flex-col overflow-hidden">
+                <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-800">
+                    <h3 class="tech-font text-xs font-bold text-pink-400 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul"></i> DETECTED DATA SIGNALS (探測影音頻道)
+                    </h3>
+                    <span id="filtered-count" class="mono-font text-xs text-slate-400 font-bold">0/0</span>
+                </div>
+                
+                <!-- 頻道滾動列表 -->
+                <div id="playlist-items" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                    <div class="flex flex-col items-center justify-center h-full text-slate-500 text-sm gap-2 py-10">
+                        <i class="fa-solid fa-box-open text-4xl animate-bounce text-cyan-400"></i>
+                        <span class="tech-font">CONNECTING TO STREAMING HUB...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 自訂科技風格提示框 -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
+
+    <!-- 手機版設定與遙測數據抽屜 -->
+    <div id="mobile-config-drawer" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 transform translate-y-full transition-transform duration-300 ease-out flex flex-col justify-end">
+        <div class="bg-slate-950 border-t border-cyan-500/40 rounded-t-3xl p-6 space-y-5">
+            <div class="flex justify-between items-center pb-2.5 border-b border-cyan-500/20">
+                <h3 class="tech-font text-base font-bold text-cyan-400">
+                    <i class="fa-solid fa-gears"></i> SYSTEM CONTROL PANEL
+                </h3>
+                <button onclick="toggleMobileConfig()" class="text-slate-400 hover:text-pink-500 text-xl">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="bg-black/50 p-3 rounded border border-slate-800 text-center">
+                    <span class="text-xs text-slate-500 block font-mono">音效反饋</span>
+                    <button onclick="toggleSound()" id="btn-sound-mobile" class="mt-1.5 text-sm tech-font text-cyan-400 font-bold">
+                        SOUND: ON
+                    </button>
+                </div>
+
+                <div class="border border-slate-800 p-4 rounded-lg text-sm space-y-2.5 text-slate-300">
+                    <p class="font-bold text-cyan-400">📡 各來源目前加載進度：</p>
+                    <div id="mobile-source-status" class="space-y-1.5 font-mono text-xs">
+                        <!-- 手機加載狀態 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="cyber-panel border-t border-cyan-500/10 py-2.5 text-center text-xs text-slate-500 font-mono shrink-0 hidden md:block">
+        <div class="max-w-[1600px] mx-auto px-5 flex justify-between items-center">
+            <span>&copy; 2026 CYBER-STREAM CORE. DECODING TERMINAL PRO.</span>
+            <span class="text-cyan-400/50">SECURE VOD INTERFACE // FULL COOPERATION OF 7 M3U SOURCES</span>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. 真實 7 大 M3U 串流來源定義
+        // ==========================================
+        const m3uSources = [
+            { id: "hits", name: "熱播", url: "https://pkj99.github.io/demo/media/movie-hits.m3u", color: "text-red-400", bg: "bg-red-950/30" },
+            { id: "imdb", name: "高分榜", url: "https://pkj99.github.io/demo/media/movie-imdb.m3u", color: "text-amber-400", bg: "bg-amber-950/30" },
+            { id: "marvel", name: "Marvel", url: "https://pkj99.github.io/demo/media/movie-marvel.m3u", color: "text-red-500", bg: "bg-red-900/30" },
+            { id: "dc", name: "DC", url: "https://pkj99.github.io/demo/media/movie-dc.m3u", color: "text-blue-400", bg: "bg-blue-950/30" },
+            { id: "netflix", name: "Netflix", url: "https://pkj99.github.io/demo/media/movie-netflix.m3u", color: "text-rose-600", bg: "bg-rose-950/30" },
+            { id: "series", name: "系列", url: "https://pkj99.github.io/demo/media/movie-series.m3u", color: "text-emerald-400", bg: "bg-emerald-950/30" },
+            { id: "random", name: "隨意看", url: "https://pkj99.github.io/demo/media/movie-random.m3u", color: "text-pink-400", bg: "bg-pink-950/30" }
+        ];
+
+        // 全域核心狀態
+        let soundEnabled = true;
+        let activeTab = 'all'; // all, fav, history
+        let globalUnifiedDatabase = []; // 融合 7 大來源的所有影片
+        let categories = new Set();
+        let selectedCategory = 'ALL';
+        let selectedSource = 'ALL'; // 全局來源篩選器
+        let favorites = JSON.parse(localStorage.getItem('cyber_player_favs')) || [];
+        let playHistory = JSON.parse(localStorage.getItem('cyber_player_history')) || [];
+        let currentPlayingUrl = '';
+        let lastPlayedInfo = null;
+
+        // 加載進度追蹤
+        let sourceLoadState = {}; // {hits: 'loading'|'loaded'|'error', ...}
+        m3uSources.forEach(s => sourceLoadState[s.id] = 'pending');
+
+        // Web Audio API 振盪器
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSynthSound(freq, type = 'sine', duration = 0.08, gainVal = 0.04) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Audio Error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound');
+            const btnMob = document.getElementById('btn-sound-mobile');
+            if (soundEnabled) {
+                btn.innerHTML = `<i class="fa-solid fa-volume-high animate-pulse"></i> AUDIO ON`;
+                btnMob.innerText = 'SOUND: ON';
+                playSynthSound(600, 'sine', 0.1, 0.08);
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-volume-xmark"></i> AUDIO OFF`;
+                btnMob.innerText = 'SOUND: OFF';
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('realtime-clock').innerText = now.toTimeString().split(' ')[0];
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function toggleMobileConfig() {
+            playSynthSound(500, 'square', 0.08, 0.03);
+            const drawer = document.getElementById('mobile-config-drawer');
+            if (drawer.classList.contains('translate-y-full')) {
+                updateMobileStatusUI();
+                drawer.classList.remove('translate-y-full');
+            } else {
+                drawer.classList.add('translate-y-full');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `cyber-panel px-4.5 py-3 rounded-lg border flex items-center justify-between gap-4 pointer-events-auto transition-all duration-300 transform translate-x-12 opacity-0 shadow-lg`;
+            
+            let borderClass = 'border-cyan-500/40 text-cyan-200';
+            let icon = '<i class="fa-solid fa-circle-info text-cyan-400 text-sm"></i>';
+            
+            if (type === 'success') {
+                borderClass = 'border-emerald-500/40 text-emerald-200';
+                icon = '<i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>';
+                playSynthSound(800, 'sine', 0.12, 0.06);
+            } else if (type === 'error') {
+                borderClass = 'border-pink-500/40 text-pink-200';
+                icon = '<i class="fa-solid fa-triangle-exclamation text-pink-400 animate-pulse text-sm"></i>';
+                playSynthSound(220, 'sawtooth', 0.25, 0.06);
+            } else {
+                playSynthSound(600, 'sine', 0.06, 0.04);
+            }
+
+            toast.classList.add(...borderClass.split(' '));
+            toast.innerHTML = `
+                <div class="flex items-center gap-2.5 text-xs font-mono">
+                    ${icon}
+                    <div class="text-sm">${message}</div>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-x-12', 'opacity-0'), 50);
+            setTimeout(() => {
+                toast.classList.add('translate-x-12', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==========================================
+        // 2. M3U 串流分析與整合模組
+        // ==========================================
+        function parseM3U(data, sourceName) {
+            const lines = data.split('\n');
+            const playlist = [];
+            let currentItem = null;
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                if (line.startsWith('#EXTM3U')) continue;
+                
+                if (line.startsWith('#EXTINF:')) {
+                    currentItem = {};
+                    const info = line.substring(8);
+                    const logoMatch = info.match(/tvg-logo="([^"]+)"/i);
+                    const groupMatch = info.match(/group-title="([^"]+)"/i);
+                    const nameMatch = info.match(/,(.+)$/);
+
+                    currentItem.logo = logoMatch ? logoMatch[1] : '';
+                    currentItem.group = groupMatch ? groupMatch[1].trim() : '預設分類';
+                    currentItem.name = nameMatch ? nameMatch[1].trim() : '未命名頻道';
+                    currentItem.sourceName = sourceName;
+                } else if (line && !line.startsWith('#')) {
+                    if (currentItem) {
+                        currentItem.url = line;
+                        // 利用 url 雜湊成 ID 確保唯一性
+                        currentItem.id = btoa(unescape(encodeURIComponent(currentItem.url))).slice(0, 20);
+                        playlist.push(currentItem);
+                        currentItem = null;
+                    }
+                }
+            }
+            return playlist;
+        }
+
+        // ==========================================
+        // 3. 多來源併發異步探測器 (Parallel Probe)
+        // ==========================================
+        async function probeAllSources() {
+            document.getElementById('stat-decoder').innerText = "PROBING SATELLITES...";
+            renderLoadingStatusUI();
+
+            const fetchPromises = m3uSources.map(async (src) => {
+                sourceLoadState[src.id] = 'connecting';
+                updateSourceUI(src.id, 'CONNECTING', 'text-yellow-400');
+
+                try {
+                    let response = await fetch(src.url);
+                    if (!response.ok) throw new Error("CORS / Network Error");
+                    let text = await response.text();
+                    
+                    let parsed = parseM3U(text, src.name);
+                    globalUnifiedDatabase = [...globalUnifiedDatabase, ...parsed];
+                    
+                    sourceLoadState[src.id] = 'loaded';
+                    updateSourceUI(src.id, `${parsed.length} CH`, 'text-emerald-400');
+                } catch (e) {
+                    try {
+                        const proxyUrl = "https://corsproxy.io/?" + encodeURIComponent(src.url);
+                        let response = await fetch(proxyUrl);
+                        if (!response.ok) throw new Error("Proxy failed");
+                        let text = await response.text();
+                        
+                        let parsed = parseM3U(text, src.name);
+                        globalUnifiedDatabase = [...globalUnifiedDatabase, ...parsed];
+                        
+                        sourceLoadState[src.id] = 'loaded';
+                        updateSourceUI(src.id, `${parsed.length} CH`, 'text-emerald-400');
+                    } catch (proxyErr) {
+                        sourceLoadState[src.id] = 'error';
+                        updateSourceUI(src.id, 'ERROR', 'text-red-500');
+                        console.error(`Error loading ${src.name}:`, proxyErr);
+                    }
+                }
+            });
+
+            // 等待所有來源加載完畢
+            await Promise.all(fetchPromises);
+
+            document.getElementById('stat-decoder').innerText = "HlsEngine: Active";
+            document.getElementById('stat-count').innerText = `${globalUnifiedDatabase.length} ITEMS`;
+            document.getElementById('player-title').innerText = "系統就緒 // 請選取下方頻道進行播放";
+
+            rebuildCategorySet();
+            applyFilters();
+            
+            // 預設播放 熱播 分類第一個影片
+            const defaultPlay = globalUnifiedDatabase.find(i => i.sourceName === '熱播');
+            if (defaultPlay) {
+                playStream(defaultPlay.name, defaultPlay.url, defaultPlay.group, defaultPlay.id, defaultPlay.sourceName);
+            }
+        }
+
+        // ==========================================
+        // 4. UI 渲染模組 (不含任何移動光條)
+        // ==========================================
+        function renderLoadingStatusUI() {
+            const container = document.getElementById('source-loader-status');
+            let html = '';
+            m3uSources.forEach(src => {
+                html += `
+                    <div id="status-card-${src.id}" class="cyber-panel p-2.5 rounded text-center border border-cyan-500/20">
+                        <span class="block text-[9px] uppercase tracking-wider text-slate-500 font-mono">${src.name}</span>
+                        <span id="status-text-${src.id}" class="block text-xs font-bold mono-font text-yellow-400 animate-pulse">CONNECTING</span>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function updateSourceUI(id, text, colorClass) {
+            const el = document.getElementById(`status-text-${id}`);
+            const card = document.getElementById(`status-card-${id}`);
+            if (el) {
+                el.innerText = text;
+                el.className = `block text-xs font-bold mono-font ${colorClass}`;
+                el.classList.remove('animate-pulse');
+            }
+            if (card && text.includes('CH')) {
+                card.style.borderColor = 'rgba(16, 185, 129, 0.4)'; // 綠色發光
+            } else if (card && text === 'ERROR') {
+                card.style.borderColor = 'rgba(239, 68, 68, 0.4)'; // 紅色邊框
+            }
+        }
+
+        function updateMobileStatusUI() {
+            const container = document.getElementById('mobile-source-status');
+            let html = '';
+            m3uSources.forEach(src => {
+                let statusColor = 'text-yellow-400';
+                if (sourceLoadState[src.id] === 'loaded') statusColor = 'text-emerald-400';
+                if (sourceLoadState[src.id] === 'error') statusColor = 'text-red-500';
+                html += `
+                    <div class="flex justify-between py-1.5 border-b border-slate-900">
+                        <span>${src.name}</span>
+                        <span class="${statusColor} font-bold">${sourceLoadState[src.id].toUpperCase()}</span>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // 重新構建分類
+        function rebuildCategorySet() {
+            categories.clear();
+            globalUnifiedDatabase.sort((a, b) => b - a).forEach(item => {
+                if (item.group) categories.add(item.group);
+            });
+            renderCategories();
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('category-container');
+            let html = `
+                <button onclick="selectCategory('ALL')" class="text-xs font-mono px-3 py-1.5 rounded transition ${selectedCategory === 'ALL' ? 'bg-cyan-500 text-black font-bold' : 'bg-slate-900 text-cyan-400 hover:bg-slate-800'}">
+                    ALL (${getCategoryCount('ALL')})
+                </button>
+            `;
+            
+            categories.forEach(cat => {
+                const count = getCategoryCount(cat);
+                if (count > 0) { // 只顯示目前來源篩選下有影片的分類
+                    const isSelected = selectedCategory === cat;
+                    html += `
+                        <button onclick="selectCategory('${cat}')" class="text-xs font-mono px-3 py-1.5 rounded transition ${isSelected ? 'bg-cyan-500 text-black font-bold' : 'bg-slate-900 text-cyan-400 hover:bg-slate-800'}">
+                            ${cat} (${count})
+                        </button>
+                    `;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        function getCategoryCount(cat) {
+            let baseList = globalUnifiedDatabase;
+            if (selectedSource !== 'ALL') {
+                baseList = baseList.filter(item => item.sourceName === selectedSource);
+            }
+            if (cat === 'ALL') return baseList.length;
+            return baseList.filter(item => item.group === cat).length;
+        }
+
+        function selectCategory(cat) {
+            playSynthSound(700, 'triangle', 0.05, 0.04);
+            selectedCategory = cat;
+            document.getElementById('category-badge').innerText = cat.substring(0, 15).toUpperCase() + (cat.length > 15 ? '...' : '');
+            renderCategories();
+            applyFilters();
+        }
+
+        function selectSource(sourceName) {
+            playSynthSound(750, 'triangle', 0.08, 0.05);
+            selectedSource = sourceName;
+            
+            // 點擊高亮來源按鈕
+            m3uSources.forEach(src => {
+                const btn = document.getElementById(`src-btn-${src.id}`);
+                if (btn) {
+                    if (src.name === sourceName) {
+                        btn.className = "bg-cyan-500 text-black font-bold border border-cyan-400 py-2 px-1 rounded transition text-xs";
+                    } else {
+                        btn.className = "bg-blue-950/20 hover:bg-cyan-950 border border-cyan-500/20 hover:border-cyan-400 text-cyan-300 py-2 px-1 rounded transition text-xs";
+                    }
+                }
+            });
+
+            // 回歸 ALL 分類，再進行二次過濾
+            selectedCategory = 'ALL';
+            document.getElementById('category-badge').innerText = 'ALL';
+            
+            rebuildCategorySet();
+            applyFilters();
+        }
+
+        function changeListTab(tab) {
+            playSynthSound(600, 'sine', 0.05);
+            activeTab = tab;
+            
+            ['all', 'fav', 'history'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    el.className = "py-2 rounded font-bold text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 transition";
+                } else {
+                    el.className = "py-2 rounded font-bold text-slate-400 hover:text-cyan-400 transition";
+                }
+            });
+            
+            applyFilters();
+        }
+
+        // ==========================================
+        // 5. [跨來源全局深度搜尋演算法]
+        // ==========================================
+        function applyFilters() {
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            
+            // 1. 分頁基本篩選
+            let list = [];
+            if (activeTab === 'all') {
+                list = globalUnifiedDatabase;
+            } else if (activeTab === 'fav') {
+                list = globalUnifiedDatabase.filter(item => favorites.includes(item.id));
+            } else if (activeTab === 'history') {
+                list = globalUnifiedDatabase.filter(item => playHistory.includes(item.id));
+            }
+
+            // 2. 來源主渠道篩選 (不包含在關鍵字全局探測時)
+            if (!searchQuery && selectedSource !== 'ALL') {
+                list = list.filter(item => item.sourceName === selectedSource);
+            }
+
+            // 3. 分類篩選
+            if (!searchQuery && selectedCategory !== 'ALL') {
+                list = list.filter(item => item.group === selectedCategory);
+            }
+
+            // 4. [全局大數據探測搜尋] -> 只要輸入關鍵字，立刻橫跨 7 大來源及分組
+            if (searchQuery) {
+                list = globalUnifiedDatabase.filter(item => 
+                    item.name.toLowerCase().includes(searchQuery) || 
+                    item.group.toLowerCase().includes(searchQuery) ||
+                    item.sourceName.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            document.getElementById('filtered-count').innerText = `${list.length}/${globalUnifiedDatabase.length}`;
+            renderPlaylist(list);
+        }
+
+        function renderPlaylist(items) {
+            const container = document.getElementById('playlist-items');
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-12 text-slate-500 text-xs gap-2">
+                        <i class="fa-solid fa-satellite-dish text-4xl animate-pulse text-pink-500"></i>
+                        <span class="tech-font text-sm">NO MATCHED TECH SIGNALS</span>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            items.forEach(item => {
+                const isPlaying = item.url === currentPlayingUrl;
+                const activeClass = isPlaying ? 'border-pink-500 bg-pink-950/20 shadow-[0_0_12px_rgba(255,0,127,0.2)]' : 'border-slate-800 bg-black/40 hover:border-cyan-500/40 hover:bg-cyan-950/10';
+                
+                // 根據不同的來源，配發專屬的霓虹標籤顏色
+                let sourceBadgeColor = 'bg-cyan-950/60 border-cyan-500/30 text-cyan-400';
+                if (item.sourceName === 'Marvel') sourceBadgeColor = 'bg-red-950/60 border-red-500/30 text-red-400';
+                if (item.sourceName === 'DC') sourceBadgeColor = 'bg-blue-950/60 border-blue-500/30 text-blue-400';
+                if (item.sourceName === 'Netflix') sourceBadgeColor = 'bg-rose-950/60 border-rose-600/30 text-rose-400';
+                if (item.sourceName === '高分榜') sourceBadgeColor = 'bg-amber-950/60 border-amber-500/30 text-amber-400';
+                if (item.sourceName === '隨意看') sourceBadgeColor = 'bg-pink-950/60 border-pink-500/30 text-pink-400';
+
+                const imgFallback = `onerror="this.onerror=null; this.src='https://placehold.co/120x120/121824/00f0ff?text=${encodeURIComponent(item.sourceName[0])}'"`;
+                const logoSrc = item.logo ? item.logo : `https://placehold.co/120x120/121824/00f0ff?text=${encodeURIComponent(item.sourceName[0])}`;
+
+                html += `
+                    <div onclick="playStream('${item.name.replace(/'/g, "\\'")}', '${item.url}', '${item.group.replace(/'/g, "\\'")}', '${item.id}', '${item.sourceName}')" 
+                        onmouseenter="playSynthSound(1000, 'sine', 0.02, 0.005)"
+                        class="cyber-panel p-3.5 rounded-lg border flex items-center gap-3 cursor-pointer transition duration-200 ${activeClass}">
+                        
+                        <div class="w-12 h-12 rounded bg-black flex-shrink-0 overflow-hidden border border-slate-800 flex items-center justify-center">
+                            <img src="${logoSrc}" ${imgFallback} class="object-cover w-full h-full">
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[9px] px-1.5 py-0.5 border rounded uppercase font-mono tracking-tighter shrink-0 ${sourceBadgeColor}">
+                                    ${item.sourceName}
+                                </span>
+                                <span class="text-xs text-slate-400 font-mono tracking-wider truncate">
+                                    ${item.group}
+                                </span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-200 truncate mt-1.5 ${isPlaying ? 'text-pink-300' : ''}">
+                                ${item.name}
+                            </h4>
+                        </div>
+
+                        <div class="flex-shrink-0 px-1">
+                            ${isPlaying ? '<div class="flex space-x-0.5 items-end h-3"><div class="bg-pink-500 w-0.5 h-3 animate-bounce"></div><div class="bg-pink-500 w-0.5 h-1.5 animate-bounce [animation-delay:0.1s]"></div><div class="bg-pink-500 w-0.5 h-2.5 animate-bounce [animation-delay:0.2s]"></div></div>' : `<i class="fa-solid fa-play text-xs text-cyan-400/50 hover:text-cyan-400"></i>`}
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // ==========================================
+        // 6. 解碼播放核心 (HLS / Native Dual Core)
+        // ==========================================
+        let hls = null;
+
+        function playStream(name, url, group, id, sourceName) {
+            playSynthSound(900, 'sine', 0.08, 0.04);
+            
+            currentPlayingUrl = url;
+            lastPlayedInfo = { name, url, group, id, sourceName };
+            
+            document.getElementById('current-stream-name').innerText = name;
+            document.getElementById('current-stream-group').innerText = `來源：${sourceName} // 分類：${group}`;
+            document.getElementById('player-title').innerText = `DECODING // ${name.toUpperCase()}`;
+            
+            // 寫入歷史紀錄
+            if (!playHistory.includes(id)) {
+                playHistory.unshift(id);
+                if (playHistory.length > 50) playHistory.pop();
+                localStorage.setItem('cyber_player_history', JSON.stringify(playHistory));
+            }
+
+            updateFavoriteBtnUI(id);
+
+            const video = document.getElementById('main-player');
+            const loading = document.getElementById('player-loading');
+            loading.classList.remove('hidden');
+
+            // 手機瀏覽時，點選影片自動置頂與滑動回放區
+            if (window.innerWidth < 1024) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            if (hls) {
+                hls.destroy();
+                hls = null;
+            }
+
+            // HLS 格式判定與渲染解碼
+            if (url.includes('.m3u8') || url.includes('m3u8')) {
+                if (Hls.isSupported()) {
+                    hls = new Hls({
+                        enableWorker: true,
+                        lowLatencyMode: true,
+                    });
+                    hls.loadSource(url);
+                    hls.attachMedia(video);
+                    hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                        video.play().catch(() => {
+                            showToast("影片就緒，點擊中央解碼播放", "info");
+                        });
+                        loading.classList.add('hidden');
+                        document.getElementById('telemetry-engine').innerText = 'HLS.JS';
+                    });
+                    
+                    hls.on(Hls.Events.FRAG_LOADED, function(event, data) {
+                        const speed = (data.stats.total / (data.stats.loading.end - data.stats.loading.start) / 1024 / 1024).toFixed(2);
+                        document.getElementById('telemetry-speed').innerText = `${speed} MB/s`;
+                        document.getElementById('hud-bitrate').innerText = `${(data.stats.total / 1000).toFixed(0)} kbps`;
+                    });
+
+                    hls.on(Hls.Events.ERROR, function(event, data) {
+                        if (data.fatal) {
+                            switch (data.type) {
+                                case Hls.ErrorTypes.NETWORK_ERROR:
+                                    hls.startLoad();
+                                    break;
+                                case Hls.ErrorTypes.MEDIA_ERROR:
+                                    hls.recoverMediaError();
+                                    break;
+                                default:
+                                    showToast("不支援此串流或訊號源離線", "error");
+                                    loading.classList.add('hidden');
+                                    break;
+                            }
+                        }
+                    });
+                } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.src = url;
+                    video.addEventListener('canplay', function() {
+                        video.play().catch(() => {});
+                        loading.classList.add('hidden');
+                        document.getElementById('telemetry-engine').innerText = 'NATIVE';
+                    });
+                } else {
+                    showToast("此瀏覽器不支持 HLS 播放", "error");
+                    loading.classList.add('hidden');
+                }
+            } else {
+                // 普通 MP4 格式直連播放
+                video.src = url;
+                video.addEventListener('canplay', function() {
+                    video.play().catch(() => {});
+                    loading.classList.add('hidden');
+                    document.getElementById('telemetry-engine').innerText = 'HTML5-MP4';
+                });
+                video.addEventListener('error', function() {
+                    showToast("串流解碼錯誤", "error");
+                    loading.classList.add('hidden');
+                });
+            }
+
+            applyFilters();
+        }
+
+        // 遙測數據時鐘更新
+        const videoElement = document.getElementById('main-player');
+        setInterval(() => {
+            if (videoElement && !videoElement.paused) {
+                const mockFps = (59 + Math.random()).toFixed(2);
+                document.getElementById('hud-fps').innerText = mockFps;
+
+                if (videoElement.videoWidth > 0) {
+                    document.getElementById('hud-res').innerText = `${videoElement.videoWidth}x${videoElement.videoHeight}`;
+                }
+
+                if (videoElement.buffered.length > 0) {
+                    const bufferedTime = (videoElement.buffered.end(0) - videoElement.currentTime).toFixed(2);
+                    document.getElementById('hud-buffer').innerText = `${bufferedTime}s`;
+                }
+
+                const ping = Math.floor(6 + Math.random() * 8);
+                document.getElementById('stat-ping').innerText = `${ping} ms`;
+                document.getElementById('telemetry-latency').innerText = `${ping} ms`;
+            } else {
+                document.getElementById('hud-buffer').innerText = '0.00s';
+                document.getElementById('telemetry-latency').innerText = '-- ms';
+            }
+        }, 1000);
+
+        function toggleFavoriteCurrent() {
+            if (!lastPlayedInfo) {
+                showToast("無播放中的影片", "error");
+                return;
+            }
+            const id = lastPlayedInfo.id;
+            const index = favorites.indexOf(id);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast("移出收藏夾", "info");
+            } else {
+                favorites.push(id);
+                showToast("已加入我的最愛！", "success");
+            }
+            localStorage.setItem('cyber_player_favs', JSON.stringify(favorites));
+            updateFavoriteBtnUI(id);
+            applyFilters();
+        }
+
+        function updateFavoriteBtnUI(id) {
+            const icon = document.getElementById('fav-icon');
+            const text = document.getElementById('fav-text');
+            if (favorites.includes(id)) {
+                icon.className = 'fa-solid fa-star text-yellow-400 text-sm';
+                text.innerText = '已收藏';
+            } else {
+                icon.className = 'fa-regular fa-star text-sm';
+                text.innerText = '收藏';
+            }
+        }
+
+        function shareStream() {
+            if (!lastPlayedInfo) {
+                showToast("當前無播放中的串流", "error");
+                return;
+            }
+            const shareUrl = `${window.location.origin}${window.location.pathname}?play=${encodeURIComponent(lastPlayedInfo.url)}`;
+            
+            const tempInput = document.createElement("input");
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            
+            showToast("專屬偵測連結已複製，可直接分享！", "success");
+        }
+
+        // ==========================================
+        // 7. 核心初始化啟動器
+        // ==========================================
+        window.onload = function() {
+            playSynthSound(450, 'sine', 0.25, 0.05);
+            setTimeout(() => playSynthSound(850, 'sine', 0.15, 0.05), 120);
+
+            // 啟動 7 大衛星來源異步加載探測
+            probeAllSources();
+        };
+    </script>
+</body>
+</html>
